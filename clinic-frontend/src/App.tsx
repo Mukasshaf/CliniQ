@@ -1,0 +1,106 @@
+import { Toaster } from "@/components/ui/toaster";
+import { Toaster as Sonner } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider } from "./contexts/AuthContext";
+import { ProtectedRoute } from "./components/ProtectedRoute";
+import { Sidebar } from "./components/Sidebar";
+
+// Pages
+import Login from "./pages/Login";
+import PatientDashboard from "./pages/patient/Dashboard";
+import BookAppointment from "./pages/patient/BookAppointment";
+import History from "./pages/patient/History";
+import Profile from "./pages/patient/Profile";
+import DoctorDashboard from "./pages/doctor/Dashboard";
+import NotFound from "./pages/NotFound";
+
+const queryClient = new QueryClient();
+
+// Layout wrapper for authenticated pages
+function DashboardLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-screen w-full bg-background">
+      <Sidebar />
+      <main className="flex-1 p-8 overflow-auto">
+        {children}
+      </main>
+    </div>
+  );
+}
+
+const App = () => (
+  <QueryClientProvider client={queryClient}>
+    <TooltipProvider>
+      <Toaster />
+      <Sonner />
+      <BrowserRouter>
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="/" element={<Navigate to="/login" replace />} />
+
+            {/* Patient Routes */}
+            <Route
+              path="/patient"
+              element={
+                <ProtectedRoute allowedRoles={['Patient']}>
+                  <DashboardLayout>
+                    <PatientDashboard />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/patient/book"
+              element={
+                <ProtectedRoute allowedRoles={['Patient']}>
+                  <DashboardLayout>
+                    <BookAppointment />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/patient/history"
+              element={
+                <ProtectedRoute allowedRoles={['Patient']}>
+                  <DashboardLayout>
+                    <History />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/patient/profile"
+              element={
+                <ProtectedRoute allowedRoles={['Patient']}>
+                  <DashboardLayout>
+                    <Profile />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Doctor Routes */}
+            <Route
+              path="/doctor"
+              element={
+                <ProtectedRoute allowedRoles={['Doctor', 'Receptionist']}>
+                  <DashboardLayout>
+                    <DoctorDashboard />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              }
+            />
+
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </AuthProvider>
+      </BrowserRouter>
+    </TooltipProvider>
+  </QueryClientProvider>
+);
+
+export default App;

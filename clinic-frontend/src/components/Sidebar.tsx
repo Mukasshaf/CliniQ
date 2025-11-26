@@ -1,0 +1,101 @@
+import { NavLink } from 'react-router-dom';
+import { 
+  LayoutDashboard, 
+  Calendar, 
+  History, 
+  User, 
+  Users, 
+  Clock,
+  LogOut
+} from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { Button } from './ui/button';
+
+export function Sidebar() {
+  const { user, logout } = useAuth();
+
+  const patientLinks = [
+    { to: '/patient', icon: LayoutDashboard, label: 'Dashboard' },
+    { to: '/patient/book', icon: Calendar, label: 'Book Appointment' },
+    { to: '/patient/history', icon: History, label: 'History' },
+    { to: '/patient/profile', icon: User, label: 'Profile' },
+  ];
+
+  const doctorLinks = [
+    { to: '/doctor', icon: LayoutDashboard, label: 'Dashboard' },
+    { to: '/doctor/schedule', icon: Clock, label: 'Schedule' },
+    { to: '/doctor/patients', icon: Users, label: 'Patients' },
+  ];
+
+  const links = user?.role === 'Patient' ? patientLinks : doctorLinks;
+
+  return (
+    <aside className="w-64 bg-card border-r border-border min-h-screen flex flex-col">
+      {/* Logo */}
+      <div className="p-6 border-b border-border">
+        <div className="flex items-center gap-2">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-primary-light flex items-center justify-center">
+            <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+          </div>
+          <div>
+            <h2 className="font-bold text-lg">HealthCare</h2>
+            <p className="text-xs text-muted-foreground">Clinic System</p>
+          </div>
+        </div>
+      </div>
+
+      {/* User Info */}
+      <div className="px-6 py-4 border-b border-border">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+            <span className="text-primary font-semibold text-sm">
+              {user?.name?.charAt(0).toUpperCase()}
+            </span>
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="font-medium text-sm truncate">{user?.name}</p>
+            <p className="text-xs text-muted-foreground">{user?.role}</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Navigation */}
+      <nav className="flex-1 p-4">
+        <ul className="space-y-1">
+          {links.map((link) => (
+            <li key={link.to}>
+              <NavLink
+                to={link.to}
+                end
+                className={({ isActive }) =>
+                  `flex items-center gap-3 px-4 py-3 rounded-xl transition-smooth ${
+                    isActive
+                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                  }`
+                }
+              >
+                <link.icon className="w-5 h-5" />
+                <span className="font-medium">{link.label}</span>
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      {/* Logout */}
+      <div className="p-4 border-t border-border">
+        <Button
+          variant="ghost"
+          className="w-full justify-start gap-3 text-muted-foreground hover:text-destructive"
+          onClick={logout}
+        >
+          <LogOut className="w-5 h-5" />
+          <span className="font-medium">Logout</span>
+        </Button>
+      </div>
+    </aside>
+  );
+}
