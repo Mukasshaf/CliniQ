@@ -2,6 +2,63 @@ const db = require('../config/db');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 
+exports.register = async (req, res) => {
+    const { email, password, firstName, lastName, dob, phone, address } = req.body;
+
+    if (!email || !password || !firstName || !lastName || !dob || !phone) {
+        return res.status(400).json({ message: 'All fields are required' });
+    }
+
+    const connection = await db.getConnection();
+
+    try {
+        await connection.beginTransaction();
+
+        // 1. Check if user exists
+        const [existing] = await connection.query('SELECT * FROM Users WHERE Email = ?', [email]);
+        if (existing.length > 0) {
+            await connection.rollback();
+            return res.status(409).json({ message: 'Email already registered' });
+        }
+
+        // 2. Create Patient
+        const fullName = `${firstName} ${lastName}`;
+        const [patientRes] = await connection.query(
+            'INSERT INTO Patients (First_Name, Date_of_Birth, Phone_Number, Email) VALUES (?, ?, ?, ?)',
+            [fullName, dob, phone, email]
+        );
+        const patientId = patientRes.insertId;
+
+        // 3. Create User
+        const hashedPassword = await bcrypt.hash(password, 10);
+        const [userRes] = await connection.query(
+            'INSERT INTO Users (Email, Password_Hash, Patient_ID) VALUES (?, ?, ?)',
+            [email, hashedPassword, patientId]
+        );
+        const userId = userRes.insertId;
+
+        // 4. Assign Role
+        const [roleRes] = await connection.query('SELECT Role_ID FROM Roles WHERE Role_Name = "Patient"');
+        const roleId = roleRes[0].Role_ID;
+
+        await connection.query(
+            'INSERT INTO User_Roles (User_ID, Role_ID) VALUES (?, ?)',
+            [userId, roleId]
+        );
+
+        await connection.commit();
+
+        res.status(201).json({ message: 'Registration successful' });
+
+    } catch (error) {
+        await connection.rollback();
+        console.error(error);
+        res.status(500).json({ message: 'Server error' });
+    } finally {
+        connection.release();
+    }
+};
+
 exports.login = async (req, res) => {
     const { email, password } = req.body;
 

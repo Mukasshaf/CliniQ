@@ -1,12 +1,13 @@
 import { NavLink } from 'react-router-dom';
-import { 
-  LayoutDashboard, 
-  Calendar, 
-  History, 
-  User, 
-  Users, 
+import {
+  LayoutDashboard,
+  Calendar,
+  History,
+  User,
+  Users,
   Clock,
-  LogOut
+  LogOut,
+  CreditCard
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from './ui/button';
@@ -18,6 +19,7 @@ export function Sidebar() {
     { to: '/patient', icon: LayoutDashboard, label: 'Dashboard' },
     { to: '/patient/book', icon: Calendar, label: 'Book Appointment' },
     { to: '/patient/history', icon: History, label: 'History' },
+    { to: '/patient/billing', icon: CreditCard, label: 'Billing' },
     { to: '/patient/profile', icon: User, label: 'Profile' },
   ];
 
@@ -27,7 +29,16 @@ export function Sidebar() {
     { to: '/doctor/patients', icon: Users, label: 'Patients' },
   ];
 
-  const links = user?.role === 'Patient' ? patientLinks : doctorLinks;
+  const receptionistLinks = [
+    { to: '/doctor', icon: LayoutDashboard, label: 'Dashboard' },
+    { to: '/receptionist/book', icon: Calendar, label: 'Book Appointment' },
+    { to: '/receptionist/billing', icon: CreditCard, label: 'Billing' },
+    { to: '/doctor/patients', icon: Users, label: 'Patients' },
+  ];
+
+  let links = patientLinks;
+  if (user?.role === 'Doctor') links = doctorLinks;
+  if (user?.role === 'Receptionist') links = receptionistLinks;
 
   return (
     <aside className="w-64 bg-card border-r border-border min-h-screen flex flex-col">
@@ -40,7 +51,7 @@ export function Sidebar() {
             </svg>
           </div>
           <div>
-            <h2 className="font-bold text-lg">HealthCare</h2>
+            <h2 className="font-bold text-lg">CliniQ</h2>
             <p className="text-xs text-muted-foreground">Clinic System</p>
           </div>
         </div>
@@ -70,10 +81,9 @@ export function Sidebar() {
                 to={link.to}
                 end
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-4 py-3 rounded-xl transition-smooth ${
-                    isActive
-                      ? 'bg-primary text-primary-foreground shadow-sm'
-                      : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                  `flex items-center gap-3 px-4 py-3 rounded-xl transition-smooth ${isActive
+                    ? 'bg-primary text-primary-foreground shadow-sm'
+                    : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
                   }`
                 }
               >

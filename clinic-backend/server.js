@@ -14,14 +14,11 @@ app.use(cors());
 app.use(express.json());
 app.use(morgan('dev'));
 
-const authRoutes = require('./routes/authRoutes');
-const clinicRoutes = require('./routes/clinicRoutes');
-const appointmentRoutes = require('./routes/appointmentRoutes');
-
-app.use('/api/auth', authRoutes);
-app.use('/api', clinicRoutes);
-app.use('/api', appointmentRoutes);
-
+app.use('/api/auth', require('./routes/authRoutes'));
+app.use('/api/appointments', require('./routes/appointmentRoutes'));
+app.use('/api/clinic', require('./routes/clinicRoutes'));
+app.use('/api/doctor', require('./routes/doctorRoutes'));
+app.use('/api/billing', require('./routes/billingRoutes'));
 
 
 // Test DB Connection

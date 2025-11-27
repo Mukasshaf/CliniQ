@@ -4,9 +4,9 @@ const appointmentController = require('../controllers/appointmentController');
 const { verifyToken } = require('../middlewares/authMiddleware');
 
 router.get('/slots', appointmentController.getSlots);
-router.get('/appointments', verifyToken, appointmentController.getAppointments);
-router.post('/appointments', verifyToken, appointmentController.bookAppointment);
-router.patch('/appointments/:id/status', verifyToken, appointmentController.updateStatus);
+router.get('/', verifyToken, appointmentController.getAppointments);
+router.post('/', verifyToken, appointmentController.bookAppointment);
+router.patch('/:id/status', verifyToken, appointmentController.updateStatus);
 
 
 

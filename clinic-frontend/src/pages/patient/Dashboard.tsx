@@ -7,7 +7,7 @@ import { Calendar, Plus } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 export default function PatientDashboard() {
-  const [appointments, setAppointments] = useState([]);
+  const [appointments, setAppointments] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
 
@@ -18,9 +18,7 @@ export default function PatientDashboard() {
   const fetchAppointments = async () => {
     try {
       const { data } = await api.get('/appointments');
-      // Filter for upcoming appointments
-      const upcoming = data.filter((apt: any) => apt.status === 'Scheduled');
-      setAppointments(upcoming);
+      setAppointments(data);
     } catch (error) {
       toast({
         variant: 'destructive',
@@ -31,6 +29,27 @@ export default function PatientDashboard() {
       setIsLoading(false);
     }
   };
+
+  const handleCancel = async (id: number) => {
+    try {
+      await api.patch(`/appointments/${id}/status`, { status: 'Cancelled' });
+      toast({
+        title: 'Success',
+        description: 'Appointment cancelled successfully',
+      });
+      fetchAppointments(); // Refresh list
+    } catch (error) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Failed to cancel appointment',
+      });
+    }
+  };
+
+  const upcoming = appointments.filter(apt => apt.status === 'Scheduled');
+  const completed = appointments.filter(apt => apt.status === 'Completed');
+  const cancelled = appointments.filter(apt => apt.status === 'Cancelled');
 
   if (isLoading) {
     return (
@@ -64,7 +83,7 @@ export default function PatientDashboard() {
               <Calendar className="w-6 h-6 text-primary" />
             </div>
             <div>
-              <p className="text-2xl font-bold">{appointments.length}</p>
+              <p className="text-2xl font-bold">{upcoming.length}</p>
               <p className="text-sm text-muted-foreground">Upcoming</p>
             </div>
           </div>
@@ -78,7 +97,7 @@ export default function PatientDashboard() {
               </svg>
             </div>
             <div>
-              <p className="text-2xl font-bold">0</p>
+              <p className="text-2xl font-bold">{completed.length}</p>
               <p className="text-sm text-muted-foreground">Completed</p>
             </div>
           </div>
@@ -92,7 +111,7 @@ export default function PatientDashboard() {
               </svg>
             </div>
             <div>
-              <p className="text-2xl font-bold">0</p>
+              <p className="text-2xl font-bold">{cancelled.length}</p>
               <p className="text-sm text-muted-foreground">Cancelled</p>
             </div>
           </div>
@@ -102,7 +121,7 @@ export default function PatientDashboard() {
       {/* Upcoming Appointments */}
       <div>
         <h2 className="text-xl font-semibold mb-4">Upcoming Appointments</h2>
-        {appointments.length === 0 ? (
+        {upcoming.length === 0 ? (
           <div className="text-center py-12 bg-card rounded-2xl border border-border">
             <Calendar className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
             <h3 className="text-lg font-semibold mb-2">No upcoming appointments</h3>
@@ -113,8 +132,12 @@ export default function PatientDashboard() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {appointments.map((appointment: any) => (
-              <AppointmentCard key={appointment.id} appointment={appointment} />
+            {upcoming.map((appointment: any) => (
+              <AppointmentCard
+                key={appointment.id}
+                appointment={appointment}
+                onCancel={handleCancel}
+              />
             ))}
           </div>
         )}

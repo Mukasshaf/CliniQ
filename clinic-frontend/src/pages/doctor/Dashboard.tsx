@@ -17,10 +17,8 @@ export default function DoctorDashboard() {
   const fetchAppointments = async () => {
     try {
       const { data } = await api.get('/appointments');
-      // Filter today's appointments
-      const today = format(new Date(), 'yyyy-MM-dd');
-      const todayAppointments = data.filter((apt: any) => apt.date === today);
-      setAppointments(todayAppointments);
+      // Show all appointments (sorted by date from backend)
+      setAppointments(data);
     } catch (error) {
       toast({
         variant: 'destructive',
@@ -78,9 +76,9 @@ export default function DoctorDashboard() {
     <div className="space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold mb-2">Today's Schedule</h1>
+        <h1 className="text-3xl font-bold mb-2">Schedule</h1>
         <p className="text-muted-foreground">
-          {format(new Date(), 'EEEE, MMMM d, yyyy')}
+          Upcoming Appointments
         </p>
       </div>
 
@@ -93,7 +91,7 @@ export default function DoctorDashboard() {
             </div>
             <div>
               <p className="text-2xl font-bold">{appointments.length}</p>
-              <p className="text-sm text-muted-foreground">Total Today</p>
+              <p className="text-sm text-muted-foreground">Total</p>
             </div>
           </div>
         </div>
@@ -137,8 +135,8 @@ export default function DoctorDashboard() {
         {appointments.length === 0 ? (
           <div className="text-center py-12 bg-card rounded-2xl border border-border">
             <Calendar className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <h3 className="text-lg font-semibold mb-2">No appointments today</h3>
-            <p className="text-muted-foreground">Your schedule is clear for today</p>
+            <h3 className="text-lg font-semibold mb-2">No appointments found</h3>
+            <p className="text-muted-foreground">Your schedule is clear</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

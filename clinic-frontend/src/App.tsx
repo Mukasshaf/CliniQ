@@ -9,11 +9,17 @@ import { Sidebar } from "./components/Sidebar";
 
 // Pages
 import Login from "./pages/Login";
+import Register from "./pages/Register";
 import PatientDashboard from "./pages/patient/Dashboard";
 import BookAppointment from "./pages/patient/BookAppointment";
 import History from "./pages/patient/History";
 import Profile from "./pages/patient/Profile";
 import DoctorDashboard from "./pages/doctor/Dashboard";
+import DoctorSchedule from "./pages/doctor/Schedule";
+import DoctorPatients from "./pages/doctor/Patients";
+import ReceptionistBookAppointment from "./pages/receptionist/BookAppointment";
+import ReceptionistBilling from './pages/receptionist/Billing';
+import PatientBilling from './pages/patient/Billing';
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -39,6 +45,7 @@ const App = () => (
         <AuthProvider>
           <Routes>
             <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
             <Route path="/" element={<Navigate to="/login" replace />} />
 
             {/* Patient Routes */}
@@ -94,6 +101,40 @@ const App = () => (
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/doctor/schedule"
+              element={
+                <ProtectedRoute allowedRoles={['Doctor', 'Receptionist']}>
+                  <DashboardLayout>
+                    <DoctorSchedule />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/doctor/patients"
+              element={
+                <ProtectedRoute allowedRoles={['Doctor', 'Receptionist']}>
+                  <DashboardLayout>
+                    <DoctorPatients />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              }
+            />
+
+            {/* Receptionist Routes */}
+            <Route
+              path="/receptionist/book"
+              element={
+                <ProtectedRoute allowedRoles={['Receptionist']}>
+                  <DashboardLayout>
+                    <ReceptionistBookAppointment />
+                  </DashboardLayout>
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/receptionist/billing" element={<ProtectedRoute allowedRoles={['Receptionist']}><DashboardLayout><ReceptionistBilling /></DashboardLayout></ProtectedRoute>} />
+            <Route path="/patient/billing" element={<ProtectedRoute allowedRoles={['Patient']}><DashboardLayout><PatientBilling /></DashboardLayout></ProtectedRoute>} />
 
             <Route path="*" element={<NotFound />} />
           </Routes>

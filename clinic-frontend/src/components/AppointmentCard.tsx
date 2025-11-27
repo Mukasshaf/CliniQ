@@ -1,5 +1,5 @@
 import { format } from 'date-fns';
-import { Calendar, Clock, User, Building2 } from 'lucide-react';
+import { Calendar, Clock, User, Building2, MapPin } from 'lucide-react';
 import { Card } from './ui/card';
 import { Badge } from './ui/badge';
 
@@ -7,28 +7,23 @@ interface AppointmentCardProps {
   appointment: {
     id: number;
     date: string;
-    startTime: string;
+    time: string;
     status: 'Scheduled' | 'Completed' | 'Cancelled';
-    doctor?: {
-      name: string;
-      department?: {
-        name: string;
-      };
-    };
-    patient?: {
-      name: string;
-    };
+    doctorName?: string;
+    department?: string;
+    clinicAddress?: string;
+    patientName?: string;
   };
   showPatient?: boolean;
   onComplete?: (id: number) => void;
   onCancel?: (id: number) => void;
 }
 
-export function AppointmentCard({ 
-  appointment, 
+export function AppointmentCard({
+  appointment,
   showPatient = false,
   onComplete,
-  onCancel 
+  onCancel
 }: AppointmentCardProps) {
   const statusVariants = {
     Scheduled: 'badge-scheduled',
@@ -46,7 +41,7 @@ export function AppointmentCard({
           </div>
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Clock className="w-4 h-4" />
-            <span>{appointment.startTime}</span>
+            <span>{appointment.time}</span>
           </div>
         </div>
         <Badge className={`${statusVariants[appointment.status]} border`}>
@@ -55,27 +50,35 @@ export function AppointmentCard({
       </div>
 
       <div className="space-y-2">
-        {appointment.doctor && (
+        {appointment.doctorName && (
           <>
             <div className="flex items-center gap-2">
               <User className="w-4 h-4 text-muted-foreground" />
-              <span className="font-medium">Dr. {appointment.doctor.name}</span>
+              <span className="font-medium">Dr. {appointment.doctorName}</span>
             </div>
-            {appointment.doctor.department && (
+            {appointment.department && (
               <div className="flex items-center gap-2">
                 <Building2 className="w-4 h-4 text-muted-foreground" />
                 <span className="text-sm text-muted-foreground">
-                  {appointment.doctor.department.name}
+                  {appointment.department}
+                </span>
+              </div>
+            )}
+            {appointment.clinicAddress && (
+              <div className="flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-muted-foreground" />
+                <span className="text-sm text-muted-foreground">
+                  {appointment.clinicAddress}
                 </span>
               </div>
             )}
           </>
         )}
 
-        {showPatient && appointment.patient && (
+        {showPatient && appointment.patientName && (
           <div className="flex items-center gap-2">
             <User className="w-4 h-4 text-muted-foreground" />
-            <span className="font-medium">{appointment.patient.name}</span>
+            <span className="font-medium">{appointment.patientName}</span>
           </div>
         )}
       </div>

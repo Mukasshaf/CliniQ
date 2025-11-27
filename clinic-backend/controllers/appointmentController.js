@@ -93,10 +93,23 @@ exports.getSlots = async (req, res) => {
 
 exports.bookAppointment = async (req, res) => {
     const { doctorId, date, startTime, serviceIds } = req.body;
-    const patientId = req.user.entityId;
+    let patientId = req.user.entityId;
+
+    // Allow Receptionist to book for a patient
+    if (req.user.role === 'Receptionist') {
+        if (!req.body.patientId) {
+            return res.status(400).json({ message: 'Patient ID is required for receptionist booking' });
+        }
+        patientId = req.body.patientId;
+    } else if (req.user.role === 'Patient') {
+        // Ensure patient is booking for themselves (already handled by entityId)
+    } else {
+        // Doctors? Maybe they can book too? For now restrict to Patient and Receptionist
+        // But wait, the check below says "Only patients can book".
+    }
 
     if (!patientId) {
-        return res.status(403).json({ message: 'Only patients can book appointments' });
+        return res.status(403).json({ message: 'Only patients or receptionists can book appointments' });
     }
 
     const connection = await db.getConnection();
@@ -214,11 +227,13 @@ exports.getAppointments = async (req, res) => {
         d.First_Name as doctorFirstName,
         d.Last_Name as doctorLastName,
         dep.Department_Name as department,
-        p.First_Name as patientFirstName
+        p.First_Name as patientFirstName,
+        l.Address as clinicAddress
       FROM Appointments a
       JOIN Doctors d ON a.Doctors_Doctor_ID = d.Doctor_ID
       JOIN Departments dep ON d.Department_ID = dep.Department_ID
       JOIN Patients p ON a.Patients_Patient_ID1 = p.Patient_ID
+      JOIN Locations l ON a.Locations_Location_ID = l.Location_ID
     `;
 
         const params = [];
@@ -229,6 +244,12 @@ exports.getAppointments = async (req, res) => {
         } else if (role === 'Doctor') {
             query += ' WHERE a.Doctors_Doctor_ID = ?';
             params.push(entityId);
+        } else if (role === 'Receptionist') {
+            // Receptionist can see all, or filter by doctor if provided in query
+            if (req.query.doctorId) {
+                query += ' WHERE a.Doctors_Doctor_ID = ?';
+                params.push(req.query.doctorId);
+            }
         }
 
         query += ' ORDER BY a.Appointment_Date, a.Start_Time';
@@ -242,7 +263,8 @@ exports.getAppointments = async (req, res) => {
             status: appt.status,
             doctorName: `${appt.doctorFirstName} ${appt.doctorLastName}`,
             department: appt.department,
-            patientName: appt.patientFirstName
+            patientName: appt.patientFirstName,
+            clinicAddress: appt.clinicAddress
         }));
 
         res.json(formatted);

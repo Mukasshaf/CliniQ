@@ -27,12 +27,12 @@ export default function BookAppointment() {
   const [departments, setDepartments] = useState<Department[]>([]);
   const [doctors, setDoctors] = useState<Doctor[]>([]);
   const [timeSlots, setTimeSlots] = useState<string[]>([]);
-  
+
   const [selectedDepartment, setSelectedDepartment] = useState<Department | null>(null);
   const [selectedDoctor, setSelectedDoctor] = useState<Doctor | null>(null);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [selectedTime, setSelectedTime] = useState<string>('');
-  
+
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -57,7 +57,7 @@ export default function BookAppointment() {
 
   const fetchDepartments = async () => {
     try {
-      const { data } = await api.get('/departments');
+      const { data } = await api.get('/clinic/departments');
       setDepartments(data);
     } catch (error) {
       toast({
@@ -71,7 +71,7 @@ export default function BookAppointment() {
   const fetchDoctors = async (departmentId: number) => {
     setIsLoading(true);
     try {
-      const { data } = await api.get(`/doctors?departmentId=${departmentId}`);
+      const { data } = await api.get(`/clinic/doctors?departmentId=${departmentId}`);
       setDoctors(data);
     } catch (error) {
       toast({
@@ -87,7 +87,7 @@ export default function BookAppointment() {
   const fetchTimeSlots = async (doctorId: number, date: string) => {
     setIsLoading(true);
     try {
-      const { data } = await api.get(`/slots?doctorId=${doctorId}&date=${date}`);
+      const { data } = await api.get(`/appointments/slots?doctorId=${doctorId}&date=${date}`);
       setTimeSlots(data);
     } catch (error) {
       toast({
@@ -145,27 +145,24 @@ export default function BookAppointment() {
           <div key={s.key} className="flex items-center">
             <div className="flex items-center gap-2">
               <div
-                className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold transition-smooth ${
-                  index <= currentIndex
+                className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold transition-smooth ${index <= currentIndex
                     ? 'bg-primary text-primary-foreground'
                     : 'bg-muted text-muted-foreground'
-                }`}
+                  }`}
               >
                 {index < currentIndex ? <Check className="w-4 h-4" /> : index + 1}
               </div>
               <span
-                className={`text-sm font-medium ${
-                  index <= currentIndex ? 'text-foreground' : 'text-muted-foreground'
-                }`}
+                className={`text-sm font-medium ${index <= currentIndex ? 'text-foreground' : 'text-muted-foreground'
+                  }`}
               >
                 {s.label}
               </span>
             </div>
             {index < steps.length - 1 && (
               <div
-                className={`w-12 h-0.5 mx-2 ${
-                  index < currentIndex ? 'bg-primary' : 'bg-border'
-                }`}
+                className={`w-12 h-0.5 mx-2 ${index < currentIndex ? 'bg-primary' : 'bg-border'
+                  }`}
               />
             )}
           </div>
@@ -201,11 +198,10 @@ export default function BookAppointment() {
             {departments.map((dept) => (
               <Card
                 key={dept.id}
-                className={`p-6 cursor-pointer card-hover ${
-                  selectedDepartment?.id === dept.id
+                className={`p-6 cursor-pointer card-hover ${selectedDepartment?.id === dept.id
                     ? 'ring-2 ring-primary bg-primary/5'
                     : ''
-                }`}
+                  }`}
                 onClick={() => {
                   setSelectedDepartment(dept);
                   setSelectedDoctor(null);
@@ -244,11 +240,10 @@ export default function BookAppointment() {
               {doctors.map((doctor) => (
                 <Card
                   key={doctor.id}
-                  className={`p-6 cursor-pointer card-hover ${
-                    selectedDoctor?.id === doctor.id
+                  className={`p-6 cursor-pointer card-hover ${selectedDoctor?.id === doctor.id
                       ? 'ring-2 ring-primary bg-primary/5'
                       : ''
-                  }`}
+                    }`}
                   onClick={() => setSelectedDoctor(doctor)}
                 >
                   <h3 className="font-semibold text-lg mb-1">Dr. {doctor.name}</h3>
@@ -278,7 +273,7 @@ export default function BookAppointment() {
       {step === 'datetime' && (
         <div className="space-y-6">
           <h2 className="text-xl font-semibold">Select Date & Time</h2>
-          
+
           <div className="grid md:grid-cols-2 gap-6">
             <div>
               <h3 className="font-medium mb-4">Choose Date</h3>
@@ -306,11 +301,10 @@ export default function BookAppointment() {
                       <button
                         key={time}
                         onClick={() => setSelectedTime(time)}
-                        className={`p-3 rounded-lg border text-sm font-medium transition-smooth ${
-                          selectedTime === time
+                        className={`p-3 rounded-lg border text-sm font-medium transition-smooth ${selectedTime === time
                             ? 'bg-primary text-primary-foreground border-primary'
                             : 'bg-card hover:bg-accent'
-                        }`}
+                          }`}
                       >
                         {time}
                       </button>
@@ -344,7 +338,7 @@ export default function BookAppointment() {
       {step === 'confirm' && (
         <div className="space-y-6">
           <h2 className="text-xl font-semibold">Confirm Appointment</h2>
-          
+
           <Card className="p-6">
             <div className="space-y-4">
               <div className="flex justify-between py-3 border-b">
