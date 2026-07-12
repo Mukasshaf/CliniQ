@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { api } from '@/lib/axios';
+import { doctorService } from '@/services/doctorService';
+import { Patient } from '@/types/db';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
-import { Users, Phone, Mail, Calendar } from 'lucide-react';
+import { Phone, Mail, Calendar } from 'lucide-react';
 
 export default function DoctorPatients() {
-    const [patients, setPatients] = useState<any[]>([]);
+    const [patients, setPatients] = useState<Patient[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const { toast } = useToast();
 
@@ -15,9 +16,8 @@ export default function DoctorPatients() {
 
     const fetchPatients = async () => {
         try {
-            const { data } = await api.get('/doctor/patients');
-            console.log('Patients data:', data);
-            setPatients(data);
+            const data = await doctorService.getPatients();
+            setPatients(Array.isArray(data) ? data : []);
         } catch (error) {
             toast({
                 variant: 'destructive',
@@ -57,14 +57,14 @@ export default function DoctorPatients() {
                                             <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold">
                                                 {patient.First_Name.charAt(0)}
                                             </div>
-                                            <span className="font-medium">{patient.First_Name}</span>
+                                            <span className="font-medium">{patient.First_Name} {patient.Last_Name}</span>
                                         </div>
                                     </td>
                                     <td className="p-4">
                                         <div className="space-y-1">
                                             <div className="flex items-center gap-2 text-sm">
                                                 <Mail className="w-4 h-4 text-muted-foreground" />
-                                                {patient.Email}
+                                                {patient.Email || 'N/A'}
                                             </div>
                                             <div className="flex items-center gap-2 text-sm">
                                                 <Phone className="w-4 h-4 text-muted-foreground" />
@@ -73,12 +73,13 @@ export default function DoctorPatients() {
                                         </div>
                                     </td>
                                     <td className="p-4 text-sm">
-                                        {format(new Date(patient.Date_of_Birth), 'MMM d, yyyy')}
+                                        {patient.Date_of_Birth ? format(new Date(patient.Date_of_Birth), 'MMM d, yyyy') : 'N/A'}
                                     </td>
                                     <td className="p-4 text-sm">
                                         <div className="flex items-center gap-2">
                                             <Calendar className="w-4 h-4 text-muted-foreground" />
-                                            {format(new Date(patient.lastVisit), 'MMM d, yyyy')}
+                                            {/* @ts-ignore: lastVisit is a joined field not in strict DB type but returned by API */}
+                                            {(patient as any).lastVisit ? format(new Date((patient as any).lastVisit), 'MMM d, yyyy') : 'N/A'}
                                         </div>
                                     </td>
                                 </tr>
@@ -97,3 +98,4 @@ export default function DoctorPatients() {
         </div>
     );
 }
+

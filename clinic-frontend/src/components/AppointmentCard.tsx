@@ -8,7 +8,7 @@ interface AppointmentCardProps {
     id: number;
     date: string;
     time: string;
-    status: 'Scheduled' | 'Completed' | 'Cancelled';
+    status: 'Scheduled' | 'Completed' | 'Cancelled' | 'No-show' | 'Rescheduled';
     doctorName?: string;
     department?: string;
     clinicAddress?: string;
@@ -25,11 +25,19 @@ export function AppointmentCard({
   onComplete,
   onCancel
 }: AppointmentCardProps) {
-  const statusVariants = {
+  const statusVariants: Record<string, string> = {
     Scheduled: 'badge-scheduled',
     Completed: 'badge-completed',
     Cancelled: 'badge-cancelled',
+    'No-show': 'badge-destructive',
+    Rescheduled: 'badge-warning',
   };
+
+  const appointmentDate = appointment.date ? new Date(appointment.date) : null;
+  const formattedDate =
+    appointmentDate && !Number.isNaN(appointmentDate.getTime())
+      ? format(appointmentDate, 'EEEE, MMMM d, yyyy')
+      : 'Date not set';
 
   return (
     <Card className="p-6 card-hover">
@@ -37,12 +45,14 @@ export function AppointmentCard({
         <div className="space-y-1">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Calendar className="w-4 h-4" />
-            <span>{format(new Date(appointment.date), 'EEEE, MMMM d, yyyy')}</span>
+            <span>{formattedDate}</span>
           </div>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Clock className="w-4 h-4" />
-            <span>{appointment.time}</span>
-          </div>
+          {appointment.time && (
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Clock className="w-4 h-4" />
+              <span>{appointment.time}</span>
+            </div>
+          )}
         </div>
         <Badge className={`${statusVariants[appointment.status]} border`}>
           {appointment.status}

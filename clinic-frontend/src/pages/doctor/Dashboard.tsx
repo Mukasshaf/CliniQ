@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
-import { api } from '@/lib/axios';
+import { appointmentService } from '@/services/appointmentService';
+import { Appointment } from '@/types/db';
 import { AppointmentCard } from '@/components/AppointmentCard';
 import { useToast } from '@/hooks/use-toast';
-import { format } from 'date-fns';
 import { Calendar } from 'lucide-react';
 
 export default function DoctorDashboard() {
-  const [appointments, setAppointments] = useState([]);
+  const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
 
@@ -16,7 +16,7 @@ export default function DoctorDashboard() {
 
   const fetchAppointments = async () => {
     try {
-      const { data } = await api.get('/appointments');
+      const data = await appointmentService.getAll();
       // Show all appointments (sorted by date from backend)
       setAppointments(data);
     } catch (error) {
@@ -32,7 +32,7 @@ export default function DoctorDashboard() {
 
   const handleComplete = async (id: number) => {
     try {
-      await api.patch(`/appointments/${id}/status`, { status: 'Completed' });
+      await appointmentService.updateStatus(id, 'Completed');
       toast({
         title: 'Success',
         description: 'Appointment marked as completed',
@@ -49,7 +49,7 @@ export default function DoctorDashboard() {
 
   const handleCancel = async (id: number) => {
     try {
-      await api.patch(`/appointments/${id}/status`, { status: 'Cancelled' });
+      await appointmentService.updateStatus(id, 'Cancelled');
       toast({
         title: 'Success',
         description: 'Appointment cancelled',
@@ -105,7 +105,7 @@ export default function DoctorDashboard() {
             </div>
             <div>
               <p className="text-2xl font-bold">
-                {appointments.filter((apt: any) => apt.status === 'Scheduled').length}
+                {appointments.filter((apt) => apt.status === 'Scheduled').length}
               </p>
               <p className="text-sm text-muted-foreground">Pending</p>
             </div>
@@ -121,7 +121,7 @@ export default function DoctorDashboard() {
             </div>
             <div>
               <p className="text-2xl font-bold">
-                {appointments.filter((apt: any) => apt.status === 'Completed').length}
+                {appointments.filter((apt) => apt.status === 'Completed').length}
               </p>
               <p className="text-sm text-muted-foreground">Completed</p>
             </div>
@@ -140,7 +140,7 @@ export default function DoctorDashboard() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {appointments.map((appointment: any) => (
+            {appointments.map((appointment) => (
               <AppointmentCard
                 key={appointment.id}
                 appointment={appointment}
@@ -155,3 +155,4 @@ export default function DoctorDashboard() {
     </div>
   );
 }
+

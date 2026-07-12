@@ -28,11 +28,13 @@ export default function DoctorSchedule() {
             setSchedule(data.weeklySchedule);
             setTimeOff(data.timeOff);
         } catch (error) {
+            const errorMessage = (error as any).response?.data?.message || (error instanceof Error ? error.message : 'Failed to load schedule');
             toast({
                 variant: 'destructive',
                 title: 'Error',
-                description: 'Failed to load schedule',
+                description: errorMessage,
             });
+            console.error('Schedule fetch error:', error);
         } finally {
             setIsLoading(false);
         }

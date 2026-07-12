@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '@/lib/axios';
+import { appointmentService } from '@/services/appointmentService';
+import { clinicService } from '@/services/clinicService';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Calendar } from '@/components/ui/calendar';
@@ -104,12 +106,13 @@ export default function BookAppointment() {
     if (!selectedDoctor || !selectedDate || !selectedTime) return;
 
     setIsLoading(true);
+    setIsLoading(true);
     try {
-      await api.post('/appointments', {
-        doctorId: selectedDoctor.id,
-        date: format(selectedDate, 'yyyy-MM-dd'),
-        startTime: selectedTime,
-        serviceIds: [1], // Default consultation service
+      await appointmentService.create({
+        Doctors_Doctor_ID: selectedDoctor.id,
+        Appointment_Date: format(selectedDate, 'yyyy-MM-dd'),
+        Start_Time: selectedTime,
+        // serviceIds: [1], // TODO: Add service selection
       });
 
       toast({
@@ -146,8 +149,8 @@ export default function BookAppointment() {
             <div className="flex items-center gap-2">
               <div
                 className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold transition-smooth ${index <= currentIndex
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-muted text-muted-foreground'
+                  ? 'bg-primary text-primary-foreground'
+                  : 'bg-muted text-muted-foreground'
                   }`}
               >
                 {index < currentIndex ? <Check className="w-4 h-4" /> : index + 1}
@@ -199,8 +202,8 @@ export default function BookAppointment() {
               <Card
                 key={dept.id}
                 className={`p-6 cursor-pointer card-hover ${selectedDepartment?.id === dept.id
-                    ? 'ring-2 ring-primary bg-primary/5'
-                    : ''
+                  ? 'ring-2 ring-primary bg-primary/5'
+                  : ''
                   }`}
                 onClick={() => {
                   setSelectedDepartment(dept);
@@ -241,8 +244,8 @@ export default function BookAppointment() {
                 <Card
                   key={doctor.id}
                   className={`p-6 cursor-pointer card-hover ${selectedDoctor?.id === doctor.id
-                      ? 'ring-2 ring-primary bg-primary/5'
-                      : ''
+                    ? 'ring-2 ring-primary bg-primary/5'
+                    : ''
                     }`}
                   onClick={() => setSelectedDoctor(doctor)}
                 >
@@ -302,8 +305,8 @@ export default function BookAppointment() {
                         key={time}
                         onClick={() => setSelectedTime(time)}
                         className={`p-3 rounded-lg border text-sm font-medium transition-smooth ${selectedTime === time
-                            ? 'bg-primary text-primary-foreground border-primary'
-                            : 'bg-card hover:bg-accent'
+                          ? 'bg-primary text-primary-foreground border-primary'
+                          : 'bg-card hover:bg-accent'
                           }`}
                       >
                         {time}

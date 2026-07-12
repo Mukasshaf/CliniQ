@@ -18,7 +18,7 @@ export default function PatientDashboard() {
   const fetchAppointments = async () => {
     try {
       const { data } = await api.get('/appointments');
-      setAppointments(data);
+      setAppointments(Array.isArray(data) ? data : []);
     } catch (error) {
       toast({
         variant: 'destructive',
@@ -30,22 +30,6 @@ export default function PatientDashboard() {
     }
   };
 
-  const handleCancel = async (id: number) => {
-    try {
-      await api.patch(`/appointments/${id}/status`, { status: 'Cancelled' });
-      toast({
-        title: 'Success',
-        description: 'Appointment cancelled successfully',
-      });
-      fetchAppointments(); // Refresh list
-    } catch (error) {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Failed to cancel appointment',
-      });
-    }
-  };
 
   const upcoming = appointments.filter(apt => apt.status === 'Scheduled');
   const completed = appointments.filter(apt => apt.status === 'Completed');
@@ -136,7 +120,6 @@ export default function PatientDashboard() {
               <AppointmentCard
                 key={appointment.id}
                 appointment={appointment}
-                onCancel={handleCancel}
               />
             ))}
           </div>

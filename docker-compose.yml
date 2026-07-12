@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: 4635
+      MYSQL_DATABASE: cliniq_db
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./database-design/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - db_data:/var/lib/mysql
+
+  backend:
+
+    build: ./clinic-backend
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: 4635
+      DB_NAME: cliniq_db
+      JWT_SECRET: your_jwt_secret_key
+    depends_on:
+      - db
+
+  frontend:
+    build: ./clinic-frontend
+    restart: always
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
