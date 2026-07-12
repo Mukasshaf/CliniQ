@@ -25,23 +25,6 @@ CliniQ is a comprehensive, full-stack clinic management system designed to strea
 - **Billing & Invoicing**: Track unbilled appointments, generate patient invoices, and manage payment statuses (Pending, Paid, Cancelled).
 - **Patient & Schedule Management**: Full control to update or reschedule appointments clinic-wide.
 
-## Tech Stack
-
-### Frontend (`/clinic-frontend`)
-- **Framework**: [React](https://reactjs.org/) (v18)
-- **Build Tool**: [Vite](https://vitejs.dev/)
-- **Language**: [TypeScript](https://www.typescriptlang.org/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
-- **UI Components**: [Radix UI](https://www.radix-ui.com/) / shadcn/ui
-- **State & Data Fetching**: [TanStack React Query](https://tanstack.com/query/latest)
-- **Routing**: [React Router](https://reactrouter.com/)
-
-### Backend (`/clinic-backend`)
-- **Runtime**: [Node.js](https://nodejs.org/)
-- **Framework**: [Express.js](https://expressjs.com/)
-- **Database Driver**: `mysql2` (Using connection pools and async/await)
-- **Authentication**: JWT (`jsonwebtoken`) & `bcrypt`
-- **Other Tools**: `cors`, `dotenv`, `morgan`
 
 ### Database
 - **RDBMS**: MySQL
