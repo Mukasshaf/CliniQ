@@ -125,4 +125,4 @@ The easiest way to get the entire full-stack application running is via Docker.
 Contributions, issues, and feature requests are welcome!
 
 ## License
-This project is licensed under the ISC License.
+This project is licensed under the MIT License.
