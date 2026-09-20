@@ -42,7 +42,7 @@ exports.getInvoices = async (role, entityId) => {
     if (role === 'Patient') {
         query += ' WHERE a.Patients_Patient_ID1 = ?';
         params.push(entityId);
-    } else if (role !== 'Receptionist') {
+    } else if (role !== 'Receptionist' && role !== 'Admin') {
         throw { statusCode: 403, message: 'Access denied' };
     }
 

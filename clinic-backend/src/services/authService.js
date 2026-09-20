@@ -3,7 +3,6 @@ const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 
 //User registration (patient signup)
- */
 exports.registerPatient = async (email, password, firstName, lastName, dob, phone) => {
     const connection = await db.getConnection();
     try {

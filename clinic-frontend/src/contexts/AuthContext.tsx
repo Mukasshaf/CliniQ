@@ -5,7 +5,7 @@ interface User {
   id: number;
   name: string;
   email: string;
-  role: 'Patient' | 'Doctor' | 'Receptionist';
+  role: 'Patient' | 'Doctor' | 'Receptionist' | 'Admin';
 }
 
 interface AuthContextType {

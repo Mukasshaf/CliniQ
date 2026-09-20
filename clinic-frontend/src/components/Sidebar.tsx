@@ -7,7 +7,8 @@ import {
   Users,
   Clock,
   LogOut,
-  CreditCard
+  CreditCard,
+  ShieldCheck
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from './ui/button';
@@ -36,12 +37,22 @@ export function Sidebar() {
     { to: '/doctor/patients', icon: Users, label: 'Patients' },
   ];
 
+  const adminLinks = [
+    { to: '/admin', icon: ShieldCheck, label: 'Admin Overview' },
+    { to: '/doctor', icon: LayoutDashboard, label: 'All Appointments' },
+    { to: '/receptionist/book', icon: Calendar, label: 'Book Appointment' },
+    { to: '/receptionist/billing', icon: CreditCard, label: 'Manage Billing' },
+    { to: '/doctor/patients', icon: Users, label: 'All Patients' },
+    { to: '/doctor/schedule', icon: Clock, label: 'Schedules' },
+  ];
+
   let links = patientLinks;
   if (user?.role === 'Doctor') links = doctorLinks;
-  if (user?.role === 'Receptionist') links = receptionistLinks;
+  if (user?.role === 'Receptionist' || user?.role === 'Admin') links = receptionistLinks;
+  if (user?.role === 'Admin') links = adminLinks;
 
   return (
-    <aside className="w-64 bg-card border-r border-border min-h-screen flex flex-col">
+    <aside className="w-64 h-screen sticky top-0 bg-card border-r border-border flex flex-col">
       {/* Logo */}
       <div className="p-6 border-b border-border">
         <div className="flex items-center gap-2">
@@ -68,7 +79,7 @@ export function Sidebar() {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 p-4">
+      <nav className="flex-1 min-h-0 overflow-y-auto p-4">
         <ul className="space-y-1">
           {links.map((link) => (
             <li key={link.to}>
@@ -91,7 +102,7 @@ export function Sidebar() {
       </nav>
 
       {/* Logout */}
-      <div className="p-4 border-t border-border">
+      <div className="mt-auto p-4 border-t border-border bg-card">
         <Button
           variant="ghost"
           className="w-full justify-start gap-3 text-muted-foreground hover:text-destructive"

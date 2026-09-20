@@ -393,6 +393,20 @@ LOCK TABLES `users` WRITE;
 INSERT INTO `users` VALUES (2,'aarav@gmail.com','$2b$10$q1nFkz2n/e7Id1DU1hh8teeRQoUXkMpJLBfPoE4GzxDPCvV9z5e/O',1,NULL),(3,'diya@gmail.com','$2b$10$Oeu.U9KBoiS6To/JCVhnCu7e46o.MNQRhw4SPNDmnLP7CMC1ige3i',2,NULL),(4,'rohan@gmail.com','$2b$10$RKuXaSzZTSfRVnk.m84gJuLbSIANHSGkFgL.NA5yzSJlLkZyg6v9S',3,NULL),(5,'meera@gmail.com','$2b$10$ScGSVmlrErDXjGP.RzGDhu4IA/1EYbA4KE1H1BQQm1KeWnPape90O',4,NULL),(6,'nikhil@gmail.com','$2b$10$YonoHeSFHOzJn677vdeW6O7b9acfTy1eXotRbkQvSBRdeXHxUeA6S',5,NULL),(7,'ananya@gmail.com','$2b$10$4VPA2Lj/F5XpedEAndbIou0sT96ReGiLs1Qxlbhh8RnwIqh3ff31i',6,NULL),(8,'varun@gmail.com','$2b$10$MovBWqVw.19OdOhNq/gEC.H6hvAnWUg2JS1dwmhX9oMB5fLZRFNZK',7,NULL),(9,'keerthi@gmail.com','$2b$10$wlTf98OHpYtq2BlgXQdJOuY504oUQ41A5lZBHoiG1LfMB5ebv/wgO',8,NULL),(10,'aditya@gmail.com','$2b$10$gd/lmTxD12Ge8GPGyFRd2OM6/z8TOK924LevIXLs32xsjJ/OMoz5.',9,NULL),(11,'pooja@gmail.com','$2b$10$FYR4dz6DkW/8RFel5C.7V./GxDt7KA8aJ1qHT80xNuMZv4a1U.TG6',10,NULL),(13,'amit.sharma@clinic.com','$2b$10$FUAMo/H1oUWDggeoqBoFIuKwnR76byqwhgOXejY5o1DtulxrBGhpC',NULL,1),(14,'priya.nair@clinic.com','$2b$10$XAtbP2zj6F9h3qNLk5dWCei4ImqSrdH4M8VurtRMmICDfJ9j2Y4oW',NULL,2),(15,'rahul.shetty@clinic.com','$2b$10$ApAqpP2nblMZqtucWiUtIuJcV578AZ88FWgvwUF/EoBK2mLZzuUL6',NULL,3),(16,'sneha.rao@clinic.com','$2b$10$jaVjvXhl.w7g.0gohqUVNuINCm/Sm1wSw2kuAv/asvmyL3jZE9aLC',NULL,4),(17,'kiran.pai@clinic.com','$2b$10$dK54yKCaqk.Np6PBXCiuBOogVG6yNjxdOfxfI20SNPAAgIPM5BCgC',NULL,5),(18,'ramesh.kulkarni@clinic.com','$2b$10$tep23tBfaX2Tr1K97vUiqOcABGvSb2XjKwXCxF9jDPilCAhInxMd.',NULL,6),(19,'anjali.menon@clinic.com','$2b$10$BPNsLkCpq9XmGlsT2GV36uJ5rq4pUh7XQqoI7xCuLWM3.XKNUcwIq',NULL,7),(20,'vivek.bhat@clinic.com','$2b$10$zWAHLdlp20xqRnAXSfN1MebUQoDE/LOpRuXkgTQk3WBhor1KGsGgW',NULL,8),(21,'deepa.shetty@clinic.com','$2b$10$jNslME4NrL5xkAJ14om5Xu0pSS7QM/ZHkQdpS66FGGWGKZpus5yKK',NULL,9),(22,'arjun.naik@clinic.com','$2b$10$bxi3eiT6dkJQbJikfusSP.ie6ABRhkOvwy9WmT2ImcQDPeaGSb.Qi',NULL,10),(23,'neha.patient@example.com','$2b$10$dNIgOVAooRkxOOq8gbYU3uh6LVTH0/XLG2MUycMY11fnqjbW/6MsC',12,NULL),(24,'alice@clinic.com','$2b$10$Ihhyi4CW0ucAQH26t.8SveSm9UxnQTFDCa0F5HPtSA6Z3d8AF/EkG',11,NULL),(25,'mukashafahmed9990@gmail.com','$2b$10$9bInN.gt2TYfJRyYPt6ezeOp/gMw7qAz4bRO9P3BXFSyTBZEfQV2W',13,NULL);
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
+
+-- Demo staff accounts for local/AWS demonstration
+INSERT IGNORE INTO `users` (`Email`, `Password_Hash`) VALUES
+  ('receptionist@clinic.com', '$2b$10$T9GUr3TAWQtoaHb0W43CVuv72dUNFKYh23MzAWvakCqTGDPglIr8K'),
+  ('admin@clinic.com', '$2b$10$T9GUr3TAWQtoaHb0W43CVuv72dUNFKYh23MzAWvakCqTGDPglIr8K');
+
+INSERT IGNORE INTO `user_roles` (`User_ID`, `Role_ID`)
+SELECT u.`User_ID`, r.`Role_ID`
+FROM `users` u
+JOIN `roles` r ON r.`Role_Name` = CASE
+  WHEN u.`Email` = 'receptionist@clinic.com' THEN 'Receptionist'
+  WHEN u.`Email` = 'admin@clinic.com' THEN 'Admin'
+END
+WHERE u.`Email` IN ('receptionist@clinic.com', 'admin@clinic.com');
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
 /*!40101 SET SQL_MODE=@OLD_SQL_MODE */;

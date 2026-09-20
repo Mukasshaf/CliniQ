@@ -25,8 +25,8 @@ export default function DoctorSchedule() {
     const fetchSchedule = async () => {
         try {
             const { data } = await api.get('/doctor/schedule');
-            setSchedule(data.weeklySchedule);
-            setTimeOff(data.timeOff);
+            setSchedule(Array.isArray(data.weeklySchedule) ? data.weeklySchedule : []);
+            setTimeOff(Array.isArray(data.timeOff) ? data.timeOff : []);
         } catch (error) {
             const errorMessage = (error as any).response?.data?.message || (error instanceof Error ? error.message : 'Failed to load schedule');
             toast({
@@ -48,7 +48,7 @@ export default function DoctorSchedule() {
                 title: 'Success',
                 description: 'Time off added successfully',
             });
-            fetchSchedule();
+            await fetchSchedule();
             setTimeOffForm({ startDate: '', endDate: '', reason: '' });
         } catch (error: any) {
             toast({
@@ -139,7 +139,7 @@ export default function DoctorSchedule() {
                         <h3 className="font-semibold mb-4">Upcoming Time Off</h3>
                         <div className="space-y-3">
                             {timeOff.map((off: any) => (
-                                <div key={off.Time_Off_ID} className="p-3 rounded-lg bg-muted/50 text-sm">
+                                <div key={off.TimeOff_ID} className="p-3 rounded-lg bg-muted/50 text-sm">
                                     <div className="flex justify-between font-medium mb-1">
                                         <span>{format(new Date(off.Start_Datetime), 'MMM d')} - {format(new Date(off.End_Datetime), 'MMM d, yyyy')}</span>
                                     </div>

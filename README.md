@@ -47,11 +47,28 @@ The easiest way to get the entire full-stack application running is via Docker.
 1. Make sure Docker is installed and running on your machine.
 2. In the root directory of the project, run:
    ```bash
-   docker-compose up --build -d
+   docker compose up --build -d
    ```
-3. That's it! Docker will automatically spin up the MySQL database (and initialize all tables using `init.sql`), build the backend, and serve the frontend via Nginx.
-   - **Frontend UI**: Accessible at `http://localhost:8080`
-   - **Backend API**: Accessible at `http://localhost:3000`
+3. Docker will automatically spin up the MySQL database (and initialize all tables using `init.sql`), build the backend, and serve the frontend via Nginx.
+   - **Frontend UI**: Accessible at `http://localhost`
+   - **Backend API**: Available through the frontend at `http://localhost/api`
+
+   If this is the first run, create a root `.env` file first using `.env.example`:
+   ```env
+   MYSQL_ROOT_PASSWORD=replace-with-a-demo-database-password
+   JWT_SECRET=replace-with-a-long-random-demo-secret
+   ```
+
+   To stop the application without deleting database data:
+   ```bash
+   docker compose down
+   ```
+
+   To reset the demo database completely:
+   ```bash
+   docker compose down -v
+   docker compose up --build -d
+   ```
 
 ---
 
@@ -76,7 +93,7 @@ The easiest way to get the entire full-stack application running is via Docker.
    DB_HOST=localhost
    DB_USER=root
    DB_PASSWORD=your_password
-   DB_NAME=clinic_management
+   DB_NAME=cliniq_db
    JWT_SECRET=your_jwt_secret_key
    ```
 4. Start the backend development server:

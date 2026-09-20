@@ -28,8 +28,8 @@ exports.getUserAppointments = async (role, entityId) => {
     } else if (role === 'Doctor') {
         query += ' WHERE a.Doctors_Doctor_ID = ?';
         params.push(entityId);
-    } else if (role === 'Receptionist') {
-        // Receptionists see all appointments
+    } else if (role === 'Receptionist' || role === 'Admin') {
+        // Receptionists and Admins see all appointments
     } else {
         throw { statusCode: 403, message: 'Unauthorized access' };
     }

@@ -21,7 +21,7 @@ router.get('/', verifyToken, async (req, res, next) => {
 
 
 // POST /api/appointments
-router.post('/', verifyToken, authorize(['Patient']), async (req, res, next) => {
+router.post('/', verifyToken, authorize(['Patient', 'Receptionist', 'Admin']), async (req, res, next) => {
     try {
         const { doctorId, date, startTime, serviceIds } = req.body;
 
@@ -33,8 +33,17 @@ router.post('/', verifyToken, authorize(['Patient']), async (req, res, next) => 
             });
         }
 
+        const patientId = req.user.role === 'Patient' ? req.user.entityId : req.body.patientId;
+        if (!patientId) {
+            return res.status(400).json({
+                success: false,
+                error: 'Patient ID is required when staff book an appointment',
+                statusCode: 400
+            });
+        }
+
         const appointment = await appointmentService.bookAppointment(
-            req.user.entityId,
+            patientId,
             doctorId,
             date,
             startTime,
@@ -81,7 +90,7 @@ router.patch('/:id/status', verifyToken, authorize(['Doctor', 'Receptionist', 'A
 
 // GET /api/appointments/slots
 
-router.get('/slots', verifyToken, authorize(['Patient']), async (req, res, next) => {
+router.get('/slots', verifyToken, authorize(['Patient', 'Receptionist', 'Admin']), async (req, res, next) => {
     try {
         const { doctorId, date } = req.query;
 

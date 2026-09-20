@@ -6,7 +6,7 @@ const { verifyToken, authorize } = require('../middlewares/auth');
 
 // GET /api/doctor/schedule
 
-router.get('/schedule', verifyToken, authorize(['Doctor', 'Receptionist']), async (req, res, next) => {
+router.get('/schedule', verifyToken, authorize(['Doctor', 'Receptionist', 'Admin']), async (req, res, next) => {
     try {
         let doctorId = req.user.entityId; // For doctors
         
@@ -29,7 +29,7 @@ router.get('/schedule', verifyToken, authorize(['Doctor', 'Receptionist']), asyn
 
 // GET /api/doctor/time-off
 
-router.get('/time-off', verifyToken, authorize(['Doctor', 'Receptionist']), async (req, res, next) => {
+router.get('/time-off', verifyToken, authorize(['Doctor', 'Receptionist', 'Admin']), async (req, res, next) => {
     try {
         let doctorId = req.user.entityId; // For doctors
         
@@ -84,7 +84,7 @@ router.post('/time-off', verifyToken, authorize(['Doctor']), async (req, res, ne
 
 // GET /api/doctor/patients
 
-router.get('/patients', verifyToken, authorize(['Doctor', 'Receptionist']), async (req, res, next) => {
+router.get('/patients', verifyToken, authorize(['Doctor', 'Receptionist', 'Admin']), async (req, res, next) => {
     try {
         const patients = await doctorService.getDoctorPatients(req.user.entityId, req.user.role);
 

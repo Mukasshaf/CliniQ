@@ -1,11 +1,11 @@
--- 1. Update Appointments Table
+-- Update Appointments Table
 ALTER TABLE Appointments 
 MODIFY COLUMN Status ENUM('Scheduled', 'Completed', 'Cancelled', 'No-show', 'Rescheduled') DEFAULT 'Scheduled';
 
 ALTER TABLE Appointments
 ADD COLUMN Reschedule_Reason VARCHAR(255) DEFAULT NULL;
 
--- 2. Create Trigger
+-- Create Trigger
 DROP TRIGGER IF EXISTS After_TimeOff_Insert;
 
 DELIMITER //

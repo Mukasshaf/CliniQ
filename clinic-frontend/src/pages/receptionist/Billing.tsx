@@ -28,11 +28,11 @@ export default function ReceptionistBilling() {
                 api.get('/billing/unbilled'),
                 api.get('/billing/invoices')
             ]);
-            setUnbilled(unbilledRes.data);
-            setInvoices(invoicesRes.data);
-        } catch (error) {
+            setUnbilled(Array.isArray(unbilledRes.data) ? unbilledRes.data : []);
+            setInvoices(Array.isArray(invoicesRes.data) ? invoicesRes.data : []);
+        } catch (error: any) {
             console.error(error);
-            toast({ variant: 'destructive', title: 'Error', description: 'Failed to load billing data' });
+            toast({ variant: 'destructive', title: 'Error', description: error.response?.data?.error || 'Failed to load billing data' });
         } finally {
             setIsLoading(false);
         }
@@ -55,7 +55,7 @@ export default function ReceptionistBilling() {
             setSelectedAppt(null);
             fetchData();
         } catch (error: any) {
-            toast({ variant: 'destructive', title: 'Error', description: error.response?.data?.message });
+            toast({ variant: 'destructive', title: 'Error', description: error.response?.data?.error || error.response?.data?.message || 'Failed to create invoice' });
         }
     };
 

@@ -3,7 +3,7 @@ import { useAuth } from '@/contexts/AuthContext';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
-  allowedRoles?: ('Patient' | 'Doctor' | 'Receptionist')[];
+  allowedRoles?: ('Patient' | 'Doctor' | 'Receptionist' | 'Admin')[];
 }
 
 export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {

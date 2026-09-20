@@ -1,4 +1,4 @@
--- 2. Create Trigger (Updated)
+-- Create Trigger (Updated)
 DROP TRIGGER IF EXISTS After_TimeOff_Insert;
 
 DELIMITER //

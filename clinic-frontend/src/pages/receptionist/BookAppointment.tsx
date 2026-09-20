@@ -56,25 +56,38 @@ export default function ReceptionistBookAppointment() {
         try {
             const { data } = await api.get('/clinic/patients');
             setPatients(data);
-        } catch (error) {
+        } catch (error: any) {
             console.error(error);
-            toast({ variant: 'destructive', title: 'Error', description: 'Failed to load patients' });
+            toast({ variant: 'destructive', title: 'Error', description: error.response?.data?.error || 'Failed to load patients' });
         }
     };
 
     const fetchDepartments = async () => {
-        const { data } = await api.get('/clinic/departments');
-        setDepartments(data);
+        try {
+            const { data } = await api.get('/clinic/departments');
+            setDepartments(data);
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: 'Error', description: error.response?.data?.error || 'Failed to load departments' });
+        }
     };
 
     const fetchDoctors = async (deptId: string) => {
-        const { data } = await api.get(`/clinic/doctors?departmentId=${deptId}`);
-        setDoctors(data);
+        try {
+            const { data } = await api.get(`/clinic/doctors?departmentId=${deptId}`);
+            setDoctors(data);
+        } catch (error: any) {
+            toast({ variant: 'destructive', title: 'Error', description: error.response?.data?.error || 'Failed to load doctors' });
+        }
     };
 
     const fetchSlots = async () => {
-        const { data } = await api.get(`/appointments/slots?doctorId=${selectedDoctor}&date=${date}`);
-        setAvailableSlots(data);
+        try {
+            const { data } = await api.get(`/appointments/slots?doctorId=${selectedDoctor}&date=${date}`);
+            setAvailableSlots(data);
+        } catch (error: any) {
+            setAvailableSlots([]);
+            toast({ variant: 'destructive', title: 'Error', description: error.response?.data?.error || 'Failed to load available slots' });
+        }
     };
 
     const handleBook = async () => {
@@ -92,7 +105,7 @@ export default function ReceptionistBookAppointment() {
             setSelectedSlot('');
             setDate('');
         } catch (error: any) {
-            toast({ variant: 'destructive', title: 'Error', description: error.response?.data?.message });
+            toast({ variant: 'destructive', title: 'Error', description: error.response?.data?.error || error.response?.data?.message || 'Failed to book appointment' });
         } finally {
             setIsLoading(false);
         }
@@ -170,8 +183,8 @@ export default function ReceptionistBookAppointment() {
                         </SelectTrigger>
                         <SelectContent>
                             {patients.map(p => (
-                                <SelectItem key={p.Patient_ID} value={p.Patient_ID.toString()}>
-                                    {p.First_Name} {p.Last_Name} ({p.Email})
+                                <SelectItem key={p.id} value={p.id.toString()}>
+                                    {p.firstName} ({p.email})
                                 </SelectItem>
                             ))}
                         </SelectContent>

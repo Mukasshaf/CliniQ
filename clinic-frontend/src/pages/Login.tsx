@@ -45,7 +45,7 @@ export default function Login() {
 
       // Get user role to redirect appropriately
       const user = JSON.parse(localStorage.getItem('user') || '{}');
-      const redirectPath = user.role === 'Patient' ? '/patient' : '/doctor';
+      const redirectPath = user.role === 'Patient' ? '/patient' : user.role === 'Admin' ? '/admin' : '/doctor';
 
       toast({
         title: 'Welcome back!',

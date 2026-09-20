@@ -11,19 +11,23 @@ exports.getDoctorScheduleWithTimeOff = async (doctorId) => {
 // Get doctor's weekly schedule
 
 exports.getDoctorSchedule = async (doctorId) => {
-    const [schedule] = await db.query(
-        'SELECT * FROM Doctor_Schedules WHERE Doctors_Doctor_ID = ?',
-        [doctorId]
-    );
+    const [schedule] = doctorId
+        ? await db.query(
+            'SELECT * FROM Doctor_Schedules WHERE Doctors_Doctor_ID = ?',
+            [doctorId]
+        )
+        : await db.query('SELECT * FROM Doctor_Schedules ORDER BY Doctors_Doctor_ID, Day_of_Week');
     return schedule;
 };
 
 
 exports.getDoctorTimeOff = async (doctorId) => {
-    const [timeOff] = await db.query(
-        'SELECT * FROM Time_Off WHERE Doctors_Doctor_ID = ? AND Start_Datetime >= CURDATE()',
-        [doctorId]
-    );
+    const [timeOff] = doctorId
+        ? await db.query(
+            'SELECT * FROM Time_Off WHERE Doctors_Doctor_ID = ? AND End_Datetime >= NOW() ORDER BY Start_Datetime ASC',
+            [doctorId]
+        )
+        : await db.query('SELECT * FROM Time_Off WHERE End_Datetime >= NOW() ORDER BY Start_Datetime ASC');
     return timeOff;
 };
 
@@ -43,7 +47,7 @@ exports.addTimeOff = async (doctorId, startDate, endDate, reason) => {
 // Get patients for doctor or all patients for receptionist
 
 exports.getDoctorPatients = async (doctorId, role) => {
-    if (role === 'Receptionist') {
+    if (role === 'Receptionist' || role === 'Admin') {
         const query = `
             SELECT p.Patient_ID,
                    p.First_Name,
